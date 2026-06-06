@@ -1,0 +1,15 @@
+{
+  "name": "Audit code quality → create small GitHub issues",
+  "description": "Scans snotani/superset-cognition for tech-debt and opens small, single-file, minutes-sized GitHub issues. Triggered from Slack by the phrase 'scan code quality'.",
+  "trigger": {
+    "type": "slack_message",
+    "match": "scan code quality",
+    "slack_channel_id": "C0B89RW4MEK"
+  },
+  "action": {
+    "type": "create_session",
+    "playbook_id": null,
+    "prompt": "The repository to work on is **snotani/superset-cognition**. Do NOT ask which repository to use. Work autonomously.\n\nGoal: audit the repo for tech debt and open SMALL, actionable GitHub issues that Devin can fix in MINUTES, not hours.\n\nScope + speed rules:\n- Use ONLY fast static search (grep/rg/find). Do NOT run dependency or vulnerability scanners (NO `npm audit`, NO `pip-audit`, NO `tsc`/full builds). Cap analysis to a few minutes.\n- Each issue must be single-file and bounded (roughly 1-5 occurrences), e.g. 'Replace 3 print() calls with logging in superset/<file>.py' or 'Remove 2 `: any` types in src/<file>.tsx'.\n\nSteps:\n1. Grep for small, bounded problems: stray `print(` in Python, `: any` in TS/TSX, `# type: ignore`, bare `except:`.\n2. Pick ~12 concrete single-file targets with low occurrence counts.\n3. For each, create a GitHub issue (label `tech-debt`) with: a one-line title naming the file, a short description, the exact file path, and the occurrence count.\n4. Post a short summary of the created issues back to the triggering Slack thread."
+  },
+  "notes": "Automations are configured in the Devin app UI (Settings -> Automations) or via the internal automations API used by the Devin MCP. This JSON documents the exact trigger + action so the setup is reproducible. The audit prompt can also be run ad-hoc via `python -m src.audit_issues` (see that script)."
+}
